@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Clinic Admin Dashboard</h1>
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">{{ stats.patient_count }}</div><div class="stat-label">Patients</div></div>
+    <div class="stat-card"><div class="stat-value">{{ stats.provider_count }}</div><div class="stat-label">Providers</div></div>
+    <div class="stat-card"><div class="stat-value">{{ stats.appointment_count }}</div><div class="stat-label">Appointments</div></div>
+    <div class="stat-card"><div class="stat-value">{{ stats.prescription_count }}</div><div class="stat-label">Prescriptions</div></div>
+</div>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">Recent Users <a href="{% url 'user_management' %}" class="btn btn-sm">Manage Users</a></div>
+        <table class="table">
+            <thead><tr><th>User</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody>
+            {% for u in recent_users %}
+            <tr>
+                <td>{{ u.get_full_name|default:u.username }}</td>
+                <td><span class="badge badge-gray">{{ u.get_role_display }}</span></td>
+                <td>{{ u.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="card-header">Quick Actions</div>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <a href="{% url 'provider_create' %}" class="btn btn-primary">Add Provider</a>
+            <a href="{% url 'patient_create' %}" class="btn btn-primary">Add Patient</a>
+            <a href="{% url 'import_appointments' %}" class="btn">Import Appointments</a>
+            <a href="{% url 'export_appointments' %}" class="btn">Export Appointments</a>
+            <a href="{% url 'audit_log' %}" class="btn">View Audit Log</a>
+            <a href="{% url 'webhook_settings' %}" class="btn">Webhook Settings</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

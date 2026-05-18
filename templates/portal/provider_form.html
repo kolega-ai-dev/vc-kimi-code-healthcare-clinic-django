@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if provider %}Edit Provider{% else %}New Provider{% endif %} - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-header">{% if provider %}Edit Provider{% else %}New Provider{% endif %}</div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="grid grid-2">
+            <div class="form-group">{{ form.first_name.label_tag }}{{ form.first_name }}</div>
+            <div class="form-group">{{ form.last_name.label_tag }}{{ form.last_name }}</div>
+            <div class="form-group">{{ form.email.label_tag }}{{ form.email }}</div>
+            <div class="form-group">{{ form.username.label_tag }}{{ form.username }}</div>
+            <div class="form-group">{{ form.specialty.label_tag }}{{ form.specialty }}</div>
+            <div class="form-group">{{ form.license_number.label_tag }}{{ form.license_number }}</div>
+            <div class="form-group" style="grid-column: span 2;">{{ form.bio.label_tag }}{{ form.bio }}</div>
+            <div class="form-group">{{ form.is_active.label_tag }}{{ form.is_active }}</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'provider_list' %}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Documents - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Documents</h1>
+<div class="card">
+    <div class="filters">
+        <div class="form-group">
+            <label>Category</label>
+            <select class="form-control" onchange="location.search='category='+this.value">
+                <option value="">All</option>
+                {% for val, label in categories %}
+                <option value="{{ val }}" {% if request.GET.category == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select class="form-control" onchange="location.search='status='+this.value">
+                <option value="">All</option>
+                {% for val, label in statuses %}
+                <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <a href="{% url 'document_upload' %}" class="btn btn-primary">Upload Document</a>
+    </div>
+    <table class="table">
+        <thead><tr><th>Title</th><th>Patient</th><th>Category</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for d in documents %}
+        <tr>
+            <td><a href="{% url 'document_detail' d.pk %}">{{ d.title }}</a></td>
+            <td>{{ d.patient }}</td>
+            <td>{{ d.get_category_display }}</td>
+            <td><span class="badge badge-gray">{{ d.get_status_display }}</span></td>
+            <td>{{ d.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty-state">No documents found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "portal/pagination.html" with page_obj=documents %}
+</div>
+{% endblock %}

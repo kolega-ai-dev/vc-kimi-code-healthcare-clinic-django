@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ provider }} - Provider Detail{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">Provider Detail</div>
+    <div class="grid grid-2">
+        <div><strong>Name:</strong> {{ provider.user.get_full_name }}</div>
+        <div><strong>Email:</strong> {{ provider.user.email }}</div>
+        <div><strong>Specialty:</strong> {{ provider.specialty }}</div>
+        <div><strong>License:</strong> {{ provider.license_number }}</div>
+        <div><strong>Active:</strong> {% if provider.is_active %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-gray">No</span>{% endif %}</div>
+    </div>
+    {% if provider.bio %}<p style="margin-top:1rem;"><strong>Bio:</strong> {{ provider.bio }}</p>{% endif %}
+    <div style="margin-top:1rem;">
+        <a href="{% url 'provider_edit' provider.pk %}" class="btn">Edit</a>
+        <a href="{% url 'provider_list' %}" class="btn">Back</a>
+    </div>
+</div>
+{% endblock %}

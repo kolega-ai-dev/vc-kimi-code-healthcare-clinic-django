@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Import Appointments - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-header">Import Appointments</div>
+    <p style="margin-bottom:1rem; font-size:0.875rem; color:var(--gray-600);">
+        Upload a CSV file with columns: patient_email, provider_email, appointment_type, scheduled_at (YYYY-MM-DD HH:MM), duration, reason, status
+    </p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">{{ form.csv_file.label_tag }}{{ form.csv_file }}</div>
+        <button type="submit" class="btn btn-primary">Import</button>
+        <a href="{% url 'dashboard' %}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}

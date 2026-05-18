@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ patient }} - Patient Chart{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Patient Chart: {{ patient }}</h1>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">Demographics <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-sm">Edit</a></div>
+        <div class="grid grid-2" style="font-size:0.875rem;">
+            <div><strong>Name:</strong> {{ patient.user.get_full_name }}</div>
+            <div><strong>Email:</strong> {{ patient.user.email }}</div>
+            <div><strong>Phone:</strong> {{ patient.user.phone|default:"-" }}</div>
+            <div><strong>DOB:</strong> {{ patient.date_of_birth|date:"M d, Y" }}</div>
+            <div style="grid-column: span 2;"><strong>Address:</strong> {{ patient.address }}</div>
+            <div><strong>Emergency:</strong> {{ patient.emergency_contact_name }}</div>
+            <div><strong>Emergency Phone:</strong> {{ patient.emergency_contact_phone }}</div>
+            <div><strong>Insurance:</strong> {{ patient.insurance_provider|default:"-" }}</div>
+            <div><strong>Policy #:</strong> {{ patient.insurance_policy_number|default:"-" }}</div>
+            <div><strong>Blood Type:</strong> {{ patient.blood_type|default:"-" }}</div>
+        </div>
+        <div style="margin-top:0.75rem; font-size:0.875rem;"><strong>Allergies:</strong> {{ patient.allergies|default:"None recorded" }}</div>
+        <div style="margin-top:0.5rem; font-size:0.875rem;"><strong>Medical Notes:</strong> {{ patient.medical_notes|default:"None recorded" }}</div>
+    </div>
+    <div class="card">
+        <div class="card-header">Recent Appointments <a href="{% url 'appointment_list' %}?patient={{ patient.pk }}" class="btn btn-sm">View All</a></div>
+        {% if appointments %}
+            <table class="table">
+                <tbody>
+                {% for a in appointments %}
+                <tr>
+                    <td><a href="{% url 'appointment_detail' a.pk %}">{{ a.scheduled_at|date:"M d, Y" }}</a></td>
+                    <td>{{ a.provider }}</td>
+                    <td><span class="badge badge-gray">{{ a.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No appointments.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Visit Summaries</div>
+        {% if summaries %}
+            <table class="table">
+                <tbody>
+                {% for s in summaries %}
+                <tr>
+                    <td><a href="{% url 'visit_summary_detail' s.pk %}">{{ s.appointment.scheduled_at|date:"M d, Y" }}</a></td>
+                    <td><span class="badge badge-gray">{{ s.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No visit summaries.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Prescriptions</div>
+        {% if prescriptions %}
+            <table class="table">
+                <tbody>
+                {% for rx in prescriptions %}
+                <tr>
+                    <td><a href="{% url 'prescription_detail' rx.pk %}">{{ rx.medication_name }}</a></td>
+                    <td>{{ rx.dosage }}</td>
+                    <td><span class="badge badge-gray">{{ rx.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No prescriptions.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Documents</div>
+        {% if documents %}
+            <table class="table">
+                <tbody>
+                {% for d in documents %}
+                <tr>
+                    <td><a href="{% url 'document_detail' d.pk %}">{{ d.title }}</a></td>
+                    <td>{{ d.get_category_display }}</td>
+                    <td><span class="badge badge-gray">{{ d.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No documents.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Messages</div>
+        {% if messages %}
+            <table class="table">
+                <tbody>
+                {% for m in messages %}
+                <tr>
+                    <td><a href="{% url 'message_detail' m.pk %}">{{ m.subject }}</a></td>
+                    <td>{{ m.sender }}</td>
+                    <td>{{ m.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No messages.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

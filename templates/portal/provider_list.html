@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Providers - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Providers</h1>
+<div class="card">
+    <div style="margin-bottom:1rem;"><a href="{% url 'provider_create' %}" class="btn btn-primary">Add Provider</a></div>
+    <table class="table">
+        <thead><tr><th>Name</th><th>Specialty</th><th>License</th><th>Active</th></tr></thead>
+        <tbody>
+        {% for p in providers %}
+        <tr>
+            <td><a href="{% url 'provider_detail' p.pk %}">{{ p }}</a></td>
+            <td>{{ p.specialty }}</td>
+            <td>{{ p.license_number }}</td>
+            <td>{% if p.is_active %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-gray">No</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty-state">No providers found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Appointment Detail - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">Appointment Detail</div>
+    <div class="grid grid-2">
+        <div><strong>Patient:</strong> {{ appointment.patient }}</div>
+        <div><strong>Provider:</strong> {{ appointment.provider }}</div>
+        <div><strong>Date/Time:</strong> {{ appointment.scheduled_at|date:"M d, Y H:i" }}</div>
+        <div><strong>Duration:</strong> {{ appointment.duration_minutes }} min</div>
+        <div><strong>Type:</strong> {{ appointment.appointment_type.name|default:"-" }}</div>
+        <div><strong>Status:</strong> <span class="badge badge-gray">{{ appointment.get_status_display }}</span></div>
+        <div style="grid-column: span 2;"><strong>Reason:</strong> {{ appointment.reason }}</div>
+        {% if appointment.notes %}<div style="grid-column: span 2;"><strong>Notes:</strong> {{ appointment.notes }}</div>{% endif %}
+        {% if appointment.check_in_at %}<div><strong>Checked In:</strong> {{ appointment.check_in_at|date:"M d, Y H:i" }}</div>{% endif %}
+    </div>
+    <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        {% if user.is_patient and appointment.status in 'requested,scheduled' %}
+        <a href="{% url 'appointment_edit' appointment.pk %}" class="btn">Edit</a>
+        <form method="post" action="{% url 'appointment_cancel' appointment.pk %}" style="display:inline;">
+            {% csrf_token %}<button class="btn btn-danger" onclick="return confirm('Cancel this appointment?')">Cancel</button>
+        </form>
+        {% endif %}
+        {% if user.is_staff_role and appointment.status == 'scheduled' %}
+        <form method="post" action="{% url 'appointment_check_in' appointment.pk %}" style="display:inline;">
+            {% csrf_token %}<button class="btn btn-success">Check In</button>
+        </form>
+        {% endif %}
+        {% if user.is_clinician or user.is_clinic_admin %}
+            {% if appointment.status == 'checked_in' %}
+            <form method="post" action="{% url 'appointment_complete' appointment.pk %}" style="display:inline;">
+                {% csrf_token %}<button class="btn btn-success">Mark Completed</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'appointment_edit' appointment.pk %}" class="btn">Edit</a>
+        {% endif %}
+        <a href="{% url 'appointment_list' %}" class="btn">Back</a>
+    </div>
+</div>
+{% if user.is_clinician or user.is_clinic_admin %}
+<div class="card">
+    <div class="card-header">Visit Summary</div>
+    {% if appointment.visit_summary %}
+        <p><a href="{% url 'visit_summary_detail' appointment.visit_summary.pk %}">View Visit Summary</a></p>
+    {% else %}
+        <p>No visit summary yet. <a href="{% url 'visit_summary_create' %}" class="btn btn-sm btn-primary">Create</a></p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

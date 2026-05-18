@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Clinician Dashboard - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Clinician Dashboard</h1>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">Today's Appointments <a href="{% url 'schedule_board' %}" class="btn btn-sm">Schedule Board</a></div>
+        {% if today_appointments %}
+            <table class="table">
+                <thead><tr><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for a in today_appointments %}
+                <tr>
+                    <td><a href="{% url 'appointment_detail' a.pk %}">{{ a.scheduled_at|date:"H:i" }}</a></td>
+                    <td>{{ a.patient }}</td>
+                    <td>{{ a.reason|truncatechars:40 }}</td>
+                    <td><span class="badge badge-gray">{{ a.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No appointments today.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Pending Refill Requests <a href="{% url 'prescription_list' %}?refill_status=requested" class="btn btn-sm">View All</a></div>
+        {% if pending_refills %}
+            <table class="table">
+                <thead><tr><th>Medication</th><th>Patient</th><th>Requested</th></tr></thead>
+                <tbody>
+                {% for rx in pending_refills %}
+                <tr>
+                    <td><a href="{% url 'prescription_detail' rx.pk %}">{{ rx.medication_name }}</a></td>
+                    <td>{{ rx.patient }}</td>
+                    <td>{{ rx.refill_requested_at|date:"M d, H:i" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No pending refill requests.</p></div>
+        {% endif %}
+    </div>
+    <div class="card" style="grid-column: span 2;">
+        <div class="card-header">Recent Patient Messages <a href="{% url 'message_list' %}" class="btn btn-sm">View All</a></div>
+        {% if unread_messages %}
+            <table class="table">
+                <thead><tr><th>Subject</th><th>Patient</th><th>From</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for m in unread_messages %}
+                <tr>
+                    <td><a href="{% url 'message_detail' m.pk %}">{{ m.subject }}</a></td>
+                    <td>{{ m.patient }}</td>
+                    <td>{{ m.sender }}</td>
+                    <td>{{ m.created_at|date:"M d, H:i" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No unread messages.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

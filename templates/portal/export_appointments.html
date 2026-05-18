@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Export Appointments - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 500px;">
+    <div class="card-header">Export Appointments</div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="grid grid-2">
+            <div class="form-group">{{ form.start_date.label_tag }}{{ form.start_date }}</div>
+            <div class="form-group">{{ form.end_date.label_tag }}{{ form.end_date }}</div>
+            <div class="form-group">{{ form.provider.label_tag }}{{ form.provider }}</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Export CSV</button>
+        <a href="{% url 'dashboard' %}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}

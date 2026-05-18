@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Document Detail - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">Document Detail</div>
+    <div class="grid grid-2">
+        <div><strong>Title:</strong> {{ document.title }}</div>
+        <div><strong>Patient:</strong> {{ document.patient }}</div>
+        <div><strong>Category:</strong> {{ document.get_category_display }}</div>
+        <div><strong>Status:</strong> <span class="badge badge-gray">{{ document.get_status_display }}</span></div>
+        <div><strong>Uploaded By:</strong> {{ document.uploaded_by|default:"-" }}</div>
+        <div><strong>Date:</strong> {{ document.created_at|date:"M d, Y H:i" }}</div>
+        {% if document.verified_by %}<div><strong>Verified By:</strong> {{ document.verified_by }}</div>{% endif %}
+        {% if document.verified_at %}<div><strong>Verified At:</strong> {{ document.verified_at|date:"M d, Y H:i" }}</div>{% endif %}
+    </div>
+    {% if document.description %}<p style="margin-top:1rem;"><strong>Description:</strong> {{ document.description }}</p>{% endif %}
+    {% if document.rejection_reason %}<p style="margin-top:0.5rem; color:var(--danger);"><strong>Rejection Reason:</strong> {{ document.rejection_reason }}</p>{% endif %}
+    <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="{% url 'document_download' document.pk %}" class="btn btn-primary">Download</a>
+        {% if user.is_staff_role %}
+        <a href="{% url 'document_verify' document.pk %}" class="btn">Verify / Reject</a>
+        {% endif %}
+        <a href="{% url 'document_list' %}" class="btn">Back</a>
+    </div>
+</div>
+{% endblock %}

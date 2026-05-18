@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Prescription Detail - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">Prescription Detail</div>
+    <div class="grid grid-2">
+        <div><strong>Medication:</strong> {{ prescription.medication_name }}</div>
+        <div><strong>Dosage:</strong> {{ prescription.dosage }}</div>
+        <div><strong>Patient:</strong> {{ prescription.patient }}</div>
+        <div><strong>Provider:</strong> {{ prescription.provider }}</div>
+        <div><strong>Quantity:</strong> {{ prescription.quantity|default:"-" }}</div>
+        <div><strong>Refills Allowed:</strong> {{ prescription.refills_allowed }}</div>
+        <div><strong>Status:</strong> <span class="badge badge-gray">{{ prescription.get_status_display }}</span></div>
+        <div><strong>Refill Status:</strong> <span class="badge badge-gray">{{ prescription.get_refill_status_display }}</span></div>
+        {% if prescription.refill_requested_at %}<div><strong>Refill Requested:</strong> {{ prescription.refill_requested_at|date:"M d, Y H:i" }}</div>{% endif %}
+        <div style="grid-column: span 2;"><strong>Instructions:</strong> {{ prescription.instructions }}</div>
+        {% if prescription.refill_notes %}<div style="grid-column: span 2;"><strong>Refill Notes:</strong> {{ prescription.refill_notes }}</div>{% endif %}
+    </div>
+    <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        {% if user.is_patient and prescription.patient == user.patient_profile and prescription.status == 'active' %}
+        <form method="post" action="{% url 'prescription_refill_request' prescription.pk %}" style="display:inline;">
+            {% csrf_token %}<button class="btn btn-primary">Request Refill</button>
+        </form>
+        {% endif %}
+        {% if user.is_clinician or user.is_clinic_admin %}
+        <a href="{% url 'prescription_edit' prescription.pk %}" class="btn">Edit</a>
+        <a href="{% url 'prescription_refill_decision' prescription.pk %}" class="btn">Manage Refill</a>
+        {% endif %}
+        <a href="{% url 'prescription_list' %}" class="btn">Back</a>
+    </div>
+</div>
+{% endblock %}

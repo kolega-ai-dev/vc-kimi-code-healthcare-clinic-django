@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Visit Summary - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">Visit Summary</div>
+    <div class="grid grid-2">
+        <div><strong>Patient:</strong> {{ summary.patient }}</div>
+        <div><strong>Provider:</strong> {{ summary.provider }}</div>
+        <div><strong>Appointment:</strong> {{ summary.appointment.scheduled_at|date:"M d, Y H:i" }}</div>
+        <div><strong>Status:</strong> <span class="badge badge-gray">{{ summary.get_status_display }}</span></div>
+        {% if summary.released_at %}<div><strong>Released:</strong> {{ summary.released_at|date:"M d, Y" }}</div>{% endif %}
+    </div>
+    <hr style="margin:1rem 0; border:none; border-top:1px solid var(--gray-200);">
+    <div class="form-group"><label>Diagnosis</label><div class="card" style="background:var(--gray-50);">{{ summary.diagnosis|linebreaksbr }}</div></div>
+    <div class="form-group"><label>Care Instructions</label><div class="card" style="background:var(--gray-50);">{{ summary.care_instructions|linebreaksbr }}</div></div>
+    {% if user.is_staff_role %}
+    <div class="form-group"><label>Clinician Notes (internal)</label><div class="card" style="background:var(--gray-50);">{{ summary.clinician_notes|linebreaksbr|default:"None" }}</div></div>
+    {% endif %}
+    <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        {% if user.is_clinician or user.is_clinic_admin %}
+        <a href="{% url 'visit_summary_edit' summary.pk %}" class="btn">Edit</a>
+        {% if summary.status == 'draft' %}
+        <form method="post" action="{% url 'visit_summary_release' summary.pk %}" style="display:inline;">
+            {% csrf_token %}<button class="btn btn-success" onclick="return confirm('Release this summary to the patient?')">Release to Patient</button>
+        </form>
+        {% endif %}
+        {% endif %}
+        <a href="{% url 'visit_summary_list' %}" class="btn">Back</a>
+    </div>
+</div>
+{% endblock %}

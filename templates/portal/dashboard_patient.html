@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Welcome, {{ user.first_name|default:user.username }}</h1>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">Upcoming Appointments <a href="{% url 'appointment_list' %}" class="btn btn-sm">View All</a></div>
+        {% if upcoming_appointments %}
+            <table class="table">
+                <tbody>
+                {% for a in upcoming_appointments %}
+                <tr>
+                    <td><a href="{% url 'appointment_detail' a.pk %}">{{ a.scheduled_at|date:"M d, Y H:i" }}</a></td>
+                    <td>{{ a.provider }}</td>
+                    <td><span class="badge badge-gray">{{ a.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No upcoming appointments.</p><a href="{% url 'appointment_create' %}" class="btn btn-sm btn-primary">Book Now</a></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Unread Messages <a href="{% url 'message_list' %}" class="btn btn-sm">View All</a></div>
+        {% if unread_messages %}
+            <ul>
+            {% for m in unread_messages %}
+                <li><a href="{% url 'message_detail' m.pk %}">{{ m.subject }}</a> <span class="timeline-meta">from {{ m.sender }}</span></li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state"><p>No unread messages.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Active Prescriptions <a href="{% url 'prescription_list' %}" class="btn btn-sm">View All</a></div>
+        {% if active_prescriptions %}
+            <table class="table">
+                <tbody>
+                {% for rx in active_prescriptions %}
+                <tr>
+                    <td><a href="{% url 'prescription_detail' rx.pk %}">{{ rx.medication_name }}</a></td>
+                    <td>{{ rx.dosage }}</td>
+                    <td>{{ rx.get_refill_status_display }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No active prescriptions.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Recent Documents <a href="{% url 'document_list' %}" class="btn btn-sm">View All</a></div>
+        {% if recent_documents %}
+            <table class="table">
+                <tbody>
+                {% for d in recent_documents %}
+                <tr>
+                    <td><a href="{% url 'document_detail' d.pk %}">{{ d.title }}</a></td>
+                    <td>{{ d.get_category_display }}</td>
+                    <td><span class="badge badge-gray">{{ d.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No documents uploaded.</p><a href="{% url 'document_upload' %}" class="btn btn-sm btn-primary">Upload</a></div>
+        {% endif %}
+    </div>
+    <div class="card" style="grid-column: span 2;">
+        <div class="card-header">Released Visit Summaries <a href="{% url 'visit_summary_list' %}" class="btn btn-sm">View All</a></div>
+        {% if released_summaries %}
+            <table class="table">
+                <thead><tr><th>Date</th><th>Provider</th><th>Diagnosis</th><th>Released</th></tr></thead>
+                <tbody>
+                {% for s in released_summaries %}
+                <tr>
+                    <td><a href="{% url 'visit_summary_detail' s.pk %}">{{ s.appointment.scheduled_at|date:"M d, Y" }}</a></td>
+                    <td>{{ s.provider }}</td>
+                    <td>{{ s.diagnosis|truncatechars:60 }}</td>
+                    <td>{{ s.released_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No released visit summaries yet.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

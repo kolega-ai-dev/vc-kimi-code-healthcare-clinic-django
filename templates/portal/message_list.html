@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Messages - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Messages</h1>
+<div class="card">
+    <div class="filters">
+        {% if patients %}
+        <div class="form-group">
+            <label>Patient</label>
+            <select class="form-control" onchange="location.search='patient='+this.value">
+                <option value="">All</option>
+                {% for p in patients %}
+                <option value="{{ p.pk }}" {% if request.GET.patient == p.pk|stringformat:"s" %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <a href="{% url 'message_create' %}" class="btn btn-primary">New Message</a>
+    </div>
+    <table class="table">
+        <thead><tr><th>Subject</th><th>Patient</th><th>From</th><th>Date</th><th>Read</th></tr></thead>
+        <tbody>
+        {% for m in messages_list %}
+        <tr>
+            <td><a href="{% url 'message_detail' m.pk %}">{{ m.subject }}{% if m.is_internal_note %} <span class="badge badge-warning">Internal</span>{% endif %}</a></td>
+            <td>{{ m.patient }}</td>
+            <td>{{ m.sender }}</td>
+            <td>{{ m.created_at|date:"M d, Y H:i" }}</td>
+            <td>{% if m.read_at %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-gray">No</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty-state">No messages found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "portal/pagination.html" with page_obj=messages_list %}
+</div>
+{% endblock %}

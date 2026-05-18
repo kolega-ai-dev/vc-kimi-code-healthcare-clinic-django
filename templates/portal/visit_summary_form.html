@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if summary %}Edit Visit Summary{% else %}Create Visit Summary{% endif %} - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 700px;">
+    <div class="card-header">{% if summary %}Edit Visit Summary{% else %}Create Visit Summary{% endif %}</div>
+    <form method="post">
+        {% csrf_token %}
+        {% if not summary %}
+        <div class="form-group">
+            <label for="appointment">Appointment</label>
+            <select name="appointment" id="appointment" class="form-control" required>
+                {% for a in appointments %}
+                <option value="{{ a.pk }}">{{ a.patient }} - {{ a.scheduled_at|date:"M d, Y H:i" }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="form-group">{{ form.diagnosis.label_tag }}{{ form.diagnosis }}</div>
+        <div class="form-group">{{ form.care_instructions.label_tag }}{{ form.care_instructions }}</div>
+        <div class="form-group">{{ form.clinician_notes.label_tag }}{{ form.clinician_notes }}</div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'visit_summary_list' %}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}

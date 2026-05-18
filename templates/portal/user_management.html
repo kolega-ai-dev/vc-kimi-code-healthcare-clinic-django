@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}User Management - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">User Management</h1>
+<div class="card">
+    <div class="filters">
+        <form method="get" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+            <div class="form-group">
+                <label>Search</label>
+                <input type="text" name="search" class="form-control" value="{{ request.GET.search }}" placeholder="Name, username, email">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role" class="form-control">
+                    <option value="">All</option>
+                    {% for val, label in roles %}
+                    <option value="{{ val }}" {% if request.GET.role == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'user_management' %}" class="btn">Clear</a>
+        </form>
+    </div>
+    <table class="table">
+        <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.get_full_name|default:"-" }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge badge-gray">{{ u.get_role_display }}</span></td>
+            <td>{% if u.is_active %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-danger">No</span>{% endif %}</td>
+            <td>
+                <form method="post" action="{% url 'user_toggle_active' u.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                        {% if u.is_active %}Disable{% else %}Enable{% endif %}
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty-state">No users found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "portal/pagination.html" with page_obj=users %}
+</div>
+{% endblock %}

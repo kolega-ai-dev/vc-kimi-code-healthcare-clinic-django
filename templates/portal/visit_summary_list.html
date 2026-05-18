@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Visit Summaries - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Visit Summaries</h1>
+<div class="card">
+    {% if user.is_clinician or user.is_clinic_admin %}
+    <div style="margin-bottom:1rem;"><a href="{% url 'visit_summary_create' %}" class="btn btn-primary">Create Visit Summary</a></div>
+    {% endif %}
+    <table class="table">
+        <thead><tr><th>Date</th><th>Patient</th><th>Provider</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for s in summaries %}
+        <tr>
+            <td><a href="{% url 'visit_summary_detail' s.pk %}">{{ s.appointment.scheduled_at|date:"M d, Y" }}</a></td>
+            <td>{{ s.patient }}</td>
+            <td>{{ s.provider }}</td>
+            <td><span class="badge badge-gray">{{ s.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty-state">No visit summaries found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "portal/pagination.html" with page_obj=summaries %}
+</div>
+{% endblock %}

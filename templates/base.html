@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Clinic Patient Portal{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        :root { --primary: #2563eb; --primary-dark: #1d4ed8; --danger: #dc2626; --success: #16a34a; --warning: #ca8a04; --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db; --gray-600: #4b5563; --gray-800: #1f2937; --gray-900: #111827; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--gray-50); color: var(--gray-900); line-height: 1.5; }
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+        .navbar { background: var(--gray-900); color: #fff; padding: 0.75rem 0; }
+        .navbar .container { display: flex; align-items: center; justify-content: space-between; }
+        .navbar-brand { font-size: 1.25rem; font-weight: 600; color: #fff; }
+        .navbar-nav { display: flex; gap: 1rem; list-style: none; align-items: center; }
+        .navbar-nav a { color: #e5e7eb; font-size: 0.875rem; }
+        .navbar-nav a:hover { color: #fff; }
+        .badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: var(--primary); color: #fff; }
+        .badge-danger { background: var(--danger); }
+        .badge-success { background: var(--success); }
+        .badge-warning { background: var(--warning); color: #fff; }
+        .badge-gray { background: var(--gray-300); color: var(--gray-800); }
+        .btn { display: inline-flex; align-items: center; padding: 0.5rem 1rem; border-radius: 0.375rem; border: 1px solid transparent; font-size: 0.875rem; font-weight: 500; cursor: pointer; background: var(--gray-100); color: var(--gray-800); }
+        .btn:hover { background: var(--gray-200); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { background: #15803d; }
+        .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+        .card { background: #fff; border: 1px solid var(--gray-200); border-radius: 0.5rem; padding: 1.25rem; margin-bottom: 1rem; }
+        .card-header { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; }
+        .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--gray-200); }
+        .table th { font-weight: 600; color: var(--gray-600); background: var(--gray-50); }
+        .table tr:hover { background: var(--gray-50); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
+        .form-control { width: 100%; padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: 0.375rem; font-size: 0.875rem; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        textarea.form-control { min-height: 80px; }
+        .alert { padding: 0.75rem 1rem; border-radius: 0.375rem; margin-bottom: 1rem; font-size: 0.875rem; }
+        .alert-success { background: #dcfce7; color: #166534; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .alert-warning { background: #fef9c3; color: #854d0e; }
+        .grid { display: grid; gap: 1rem; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        @media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } .navbar-nav { flex-wrap: wrap; } }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: #fff; border: 1px solid var(--gray-200); border-radius: 0.5rem; padding: 1rem; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 0.75rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.05em; }
+        .pagination { display: flex; gap: 0.25rem; margin-top: 1rem; }
+        .pagination a, .pagination span { padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; }
+        .pagination a { background: var(--gray-100); }
+        .pagination a:hover { background: var(--gray-200); }
+        .pagination .current { background: var(--primary); color: #fff; }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray-600); }
+        .empty-state h3 { margin-bottom: 0.5rem; color: var(--gray-800); }
+        .filters { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: flex-end; }
+        .filters .form-group { margin-bottom: 0; }
+        .filters .form-control { min-width: 160px; }
+        .timeline-item { padding: 0.75rem 0; border-bottom: 1px solid var(--gray-100); }
+        .timeline-item:last-child { border-bottom: none; }
+        .timeline-meta { font-size: 0.75rem; color: var(--gray-600); }
+        footer { margin-top: 2rem; padding: 1.5rem 0; border-top: 1px solid var(--gray-200); text-align: center; font-size: 0.75rem; color: var(--gray-600); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'home' %}" class="navbar-brand">Clinic Portal</a>
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    {% if user.is_staff_role %}
+                        <li><a href="{% url 'patient_list' %}">Patients</a></li>
+                        <li><a href="{% url 'appointment_list' %}">Appointments</a></li>
+                        <li><a href="{% url 'schedule_board' %}">Schedule</a></li>
+                    {% else %}
+                        <li><a href="{% url 'appointment_list' %}">Appointments</a></li>
+                        <li><a href="{% url 'prescription_list' %}">Prescriptions</a></li>
+                        <li><a href="{% url 'document_list' %}">Documents</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'message_list' %}">Messages {% if unread_message_count %}<span class="badge">{{ unread_message_count }}</span>{% endif %}</a></li>
+                    <li><a href="{% url 'notification_list' %}">Notifications {% if unread_notification_count %}<span class="badge badge-danger">{{ unread_notification_count }}</span>{% endif %}</a></li>
+                    {% if user.is_clinic_admin %}
+                        <li><a href="{% url 'user_management' %}">Users</a></li>
+                        <li><a href="{% url 'audit_log' %}">Audit</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'profile_update' %}">{{ user.get_full_name|default:user.username }}</a></li>
+                    <li><a href="{% url 'logout' %}">Logout</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Login</a></li>
+                    <li><a href="{% url 'register' %}">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 1.5rem; padding-bottom: 2rem;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            Clinic Patient Portal &mdash; Secure Healthcare Management
+        </div>
+    </footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

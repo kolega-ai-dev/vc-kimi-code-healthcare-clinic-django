@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Message - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">{{ message.subject }}{% if message.is_internal_note %} <span class="badge badge-warning">Internal Note</span>{% endif %}</div>
+    <p><strong>From:</strong> {{ message.sender }} &middot; <strong>To Patient:</strong> {{ message.patient }}</p>
+    <p><strong>Date:</strong> {{ message.created_at|date:"M d, Y H:i" }}</p>
+    <hr style="margin:1rem 0; border:none; border-top:1px solid var(--gray-200);">
+    <div style="white-space: pre-wrap;">{{ message.body }}</div>
+    <div style="margin-top:1rem;">
+        <a href="{% url 'message_list' %}" class="btn">Back</a>
+        <a href="{% url 'message_create' %}?patient={{ message.patient.pk }}" class="btn btn-primary">Reply</a>
+    </div>
+</div>
+{% if message.replies.exists %}
+<div class="card">
+    <div class="card-header">Replies</div>
+    {% for r in message.replies.all %}
+    <div class="timeline-item">
+        <strong>{{ r.sender }}</strong> <span class="timeline-meta">{{ r.created_at|date:"M d, Y H:i" }}</span>
+        <p>{{ r.body|linebreaksbr }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

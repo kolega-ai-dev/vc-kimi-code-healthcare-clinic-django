@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if patient %}Edit Patient{% else %}New Patient{% endif %} - Clinic Portal{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 700px;">
+    <div class="card-header">{% if patient %}Edit Patient{% else %}New Patient{% endif %}</div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="grid grid-2">
+            <div class="form-group">{{ form.first_name.label_tag }}{{ form.first_name }}</div>
+            <div class="form-group">{{ form.last_name.label_tag }}{{ form.last_name }}</div>
+            <div class="form-group">{{ form.email.label_tag }}{{ form.email }}</div>
+            <div class="form-group">{{ form.phone.label_tag }}{{ form.phone }}</div>
+            <div class="form-group">{{ form.date_of_birth.label_tag }}{{ form.date_of_birth }}</div>
+            <div class="form-group">{{ form.phone_secondary.label_tag }}{{ form.phone_secondary }}</div>
+            <div class="form-group" style="grid-column: span 2;">{{ form.address.label_tag }}{{ form.address }}</div>
+            <div class="form-group">{{ form.emergency_contact_name.label_tag }}{{ form.emergency_contact_name }}</div>
+            <div class="form-group">{{ form.emergency_contact_phone.label_tag }}{{ form.emergency_contact_phone }}</div>
+            <div class="form-group">{{ form.insurance_provider.label_tag }}{{ form.insurance_provider }}</div>
+            <div class="form-group">{{ form.insurance_policy_number.label_tag }}{{ form.insurance_policy_number }}</div>
+            <div class="form-group">{{ form.blood_type.label_tag }}{{ form.blood_type }}</div>
+            <div class="form-group">{{ form.allergies.label_tag }}{{ form.allergies }}</div>
+            <div class="form-group" style="grid-column: span 2;">{{ form.medical_notes.label_tag }}{{ form.medical_notes }}</div>
+            <div class="form-group" style="grid-column: span 2;">{{ form.assigned_providers.label_tag }}{{ form.assigned_providers }}</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'patient_list' %}" class="btn">Cancel</a>
+    </form>
+</div>
+{% endblock %}

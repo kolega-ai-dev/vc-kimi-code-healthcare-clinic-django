@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Schedule Board - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Schedule Board: {{ date|date:"l, F d, Y" }}</h1>
+<div class="card">
+    <div class="filters">
+        <form method="get" style="display:flex; gap:0.75rem; align-items:flex-end;">
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="date" class="form-control" value="{{ date|date:"Y-m-d" }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Go</button>
+        </form>
+        <div>
+            <a href="?date={{ prev_date|date:"Y-m-d" }}" class="btn">&larr; Previous</a>
+            <a href="?date={{ next_date|date:"Y-m-d" }}" class="btn">Next &rarr;</a>
+        </div>
+    </div>
+    <table class="table">
+        <thead><tr><th>Time</th><th>Patient</th><th>Provider</th><th>Type</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td><a href="{% url 'appointment_detail' a.pk %}">{{ a.scheduled_at|date:"H:i" }}</a></td>
+            <td>{{ a.patient }}</td>
+            <td>{{ a.provider }}</td>
+            <td>{{ a.appointment_type.name|default:"-" }}</td>
+            <td><span class="badge badge-gray">{{ a.get_status_display }}</span></td>
+            <td>
+                {% if a.status == 'scheduled' %}
+                <form method="post" action="{% url 'appointment_check_in' a.pk %}" style="display:inline;">
+                    {% csrf_token %}<button class="btn btn-sm btn-success">Check In</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="empty-state">No appointments for this date.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Patients - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Patients</h1>
+<div class="card">
+    <div class="filters">
+        <form method="get" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+            <div class="form-group">
+                <label>Search</label>
+                <input type="text" name="search" class="form-control" value="{{ request.GET.search }}" placeholder="Name, email, policy #">
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{% url 'patient_list' %}" class="btn">Clear</a>
+        </form>
+        <a href="{% url 'patient_create' %}" class="btn btn-primary">Add Patient</a>
+    </div>
+    <table class="table">
+        <thead><tr><th>Name</th><th>Email</th><th>DOB</th><th>Insurance</th><th>Appointments</th></tr></thead>
+        <tbody>
+        {% for p in patients %}
+        <tr>
+            <td><a href="{% url 'patient_detail' p.pk %}">{{ p }}</a></td>
+            <td>{{ p.user.email }}</td>
+            <td>{{ p.date_of_birth|date:"M d, Y" }}</td>
+            <td>{{ p.insurance_provider|default:"-" }}</td>
+            <td>{{ p.appt_count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty-state">No patients found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "portal/pagination.html" with page_obj=patients %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Front Desk Dashboard - Clinic Portal{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">Front Desk Dashboard</h1>
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">Today's Schedule <a href="{% url 'schedule_board' %}" class="btn btn-sm">Board</a></div>
+        {% if today_appointments %}
+            <table class="table">
+                <thead><tr><th>Time</th><th>Patient</th><th>Provider</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                {% for a in today_appointments %}
+                <tr>
+                    <td><a href="{% url 'appointment_detail' a.pk %}">{{ a.scheduled_at|date:"H:i" }}</a></td>
+                    <td>{{ a.patient }}</td>
+                    <td>{{ a.provider }}</td>
+                    <td><span class="badge badge-gray">{{ a.get_status_display }}</span></td>
+                    <td>
+                        {% if a.status == 'scheduled' %}
+                        <form method="post" action="{% url 'appointment_check_in' a.pk %}" style="display:inline;">
+                            {% csrf_token %}<button class="btn btn-sm btn-success">Check In</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No appointments today.</p></div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div class="card-header">Requested Appointments <a href="{% url 'appointment_list' %}?status=requested" class="btn btn-sm">View All</a></div>
+        {% if requested_appointments %}
+            <table class="table">
+                <thead><tr><th>Date</th><th>Patient</th><th>Provider</th><th>Reason</th></tr></thead>
+                <tbody>
+                {% for a in requested_appointments %}
+                <tr>
+                    <td><a href="{% url 'appointment_detail' a.pk %}">{{ a.scheduled_at|date:"M d, H:i" }}</a></td>
+                    <td>{{ a.patient }}</td>
+                    <td>{{ a.provider }}</td>
+                    <td>{{ a.reason|truncatechars:40 }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No requested appointments.</p></div>
+        {% endif %}
+    </div>
+    <div class="card" style="grid-column: span 2;">
+        <div class="card-header">Pending Document Verifications <a href="{% url 'document_list' %}?status=submitted" class="btn btn-sm">View All</a></div>
+        {% if pending_documents %}
+            <table class="table">
+                <thead><tr><th>Title</th><th>Patient</th><th>Category</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for d in pending_documents %}
+                <tr>
+                    <td><a href="{% url 'document_detail' d.pk %}">{{ d.title }}</a></td>
+                    <td>{{ d.patient }}</td>
+                    <td>{{ d.get_category_display }}</td>
+                    <td>{{ d.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><p>No pending document verifications.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
